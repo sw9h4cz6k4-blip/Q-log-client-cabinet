@@ -288,9 +288,9 @@ async function submitClientRequest(event) {
  const type=byId('placeholderTitle').textContent.includes('Забор товара')?'pickup':byId('placeholderTitle').textContent.includes('Возвраты')?'returns':'task';
  btn.disabled=true; status.className='status muted'; status.textContent='Отправляем…';
  try {
-  const response=await fetch(API_URL+'/api/requests',{method:'POST',headers:{'Authorization':authHeader,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({request_type:type,title:byId('placeholderTitle').textContent,payload})});
+  const response=await fetch(API_URL+'/api/requests',{method:'POST',headers:{'Authorization':authHeader,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({category:type,title:byId('placeholderTitle').textContent,payload})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.detail||('Ошибка сервера '+response.status));
+  if(!response.ok) { const detail=data.detail??data.message??('Ошибка сервера '+response.status); throw new Error(typeof detail==='string'?detail:JSON.stringify(detail)); }
   status.className='status ok'; status.textContent='Заявка отправлена. Спасибо!'; form.reset();
   const history=byId('requestPanel').querySelector('.request-history'); if(history) await loadClientRequests(history);
  } catch(e){status.className='status error';status.textContent='Не удалось отправить: '+(e.message||'проверьте соединение');}
@@ -299,12 +299,12 @@ async function submitClientRequest(event) {
 async function loadClientRequests(container,filter='') {
  try {
   const response=await fetch(API_URL+'/api/requests',{headers:{'Authorization':authHeader,'Accept':'application/json'},cache:'no-store'});
-  const data=await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.detail||('HTTP '+response.status));
+  const data=await response.json().catch(()=>({})); if(!response.ok) { const detail=data.detail??data.message??('HTTP '+response.status); throw new Error(typeof detail==='string'?detail:JSON.stringify(detail)); }
   let rows=Array.isArray(data)?data:(Array.isArray(data.items)?data.items:Array.isArray(data.requests)?data.requests:[]);
-  if(filter && ['pickup','returns','tasks'].includes(filter)) {const target=filter==='tasks'?'task':filter;rows=rows.filter(x=>(x.request_type||x.type||'').toLowerCase()===target);}
+  if(filter && ['pickup','returns','tasks'].includes(filter)) {const target=filter==='tasks'?'task':filter;rows=rows.filter(x=>(x.category||x.request_type||x.type||'').toLowerCase()===target);}
   if(!rows.length){container.innerHTML='<h3>История заявок</h3><p class="muted">Заявок пока нет.</p>';return;}
   container.innerHTML='<h3>История заявок</h3>'+rows.slice().reverse().slice(0,30).map(x=>{
-   const title=x.title||x.request_type||x.type||'Заявка'; const created=x.created_at||x.createdAt||x.date||''; const status=x.status||'Принята';
+   const title=x.title||x.category||x.request_type||x.type||'Заявка'; const created=x.created_at||x.createdAt||x.date||''; const status=x.status||'Принята';
    let details=x.payload||x.data||{}; if(typeof details==='string')details={Описание:details};
    const summary=Object.entries(details).map(([k,v])=>`${k}: ${v}`).join(' · ');
    return `<div class="request-row"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(created)}${summary?' — '+escapeHtml(summary):''}</small><span class="request-badge">${escapeHtml(status)}</span></div>`;
