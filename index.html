@@ -108,7 +108,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aa
 .request-form label{font-size:12px;font-weight:650;color:#52677f;display:block}
 .request-form input,.request-form select,.request-form textarea{width:100%;margin-top:7px;padding:12px;border:1px solid #dfe7f1;border-radius:12px;background:#fff;color:#172d49;font:inherit;font-size:14px}
 .request-form textarea{min-height:100px;resize:vertical}.request-form .full{grid-column:1/-1}.request-form button{justify-self:start}
-.request-history{margin-top:18px}.request-row{padding:14px 0;border-bottom:1px solid #edf1f6}.request-row:last-child{border-bottom:0}.request-row strong{display:block;font-size:13px}.request-row small{display:block;color:#71839a;margin-top:5px;font-size:11px}.request-badge{display:inline-block;padding:5px 9px;background:#eaf2ff;color:#245eaf;border-radius:9px;font-size:11px;margin-top:7px}
+.request-history{margin-top:18px}.request-files{font-size:12px;margin-top:7px;display:flex;gap:8px;flex-wrap:wrap}.request-files a{color:#2468d8;text-decoration:underline}.request-row{padding:14px 0;border-bottom:1px solid #edf1f6}.request-row:last-child{border-bottom:0}.request-row strong{display:block;font-size:13px}.request-row small{display:block;color:#71839a;margin-top:5px;font-size:11px}.request-badge{display:inline-block;padding:5px 9px;background:#eaf2ff;color:#245eaf;border-radius:9px;font-size:11px;margin-top:7px}
 @media(max-width:520px){.request-form{grid-template-columns:1fr}.request-form .full{grid-column:auto}}
 </style>
 </head>
@@ -253,16 +253,17 @@ function requestFields(kind) {
   pickup: [
    ['quantity','Количество мест/единиц','number','required'],['unit','Единица измерения','select:Паллеты|Короба|Штуки','required'],
    ['volume','Объём, м³','number',''],['weight','Вес, кг','number',''],['date','Желаемая дата','date','required'],
-   ['contact','Контактное лицо','text','required'],['phone','Телефон','tel','required'],['address','Адрес забора','text','required'],
-   ['comment','Комментарий','textarea','']
+   ['contact','Контактное лицо','text','required'],['phone','Телефон','tel','required'],['address','Адрес забора','text','required'],['comment','Комментарий','textarea','']
   ],
   returns: [
-   ['quantity','Количество','number','required'],['unit','Единица измерения','select:Короба|Штуки|Паллеты','required'],
-   ['volume','Объём, м³','number',''],['weight','Вес, кг','number',''],['pickupDate','Дата забора','date','required'],
-   ['marketplace','Маркетплейс','select:Wildberries|Ozon|Яндекс Маркет|Другой','required'],['qr','QR-код / номер возврата','text','required'],['comment','Комментарий','textarea','']
+   ['quantity','Количество','number','required'],['marketplace','Маркетплейс','select:Wildberries|Ozon|Яндекс Маркет','required'],
+   ['comment','Комментарий','textarea','']
   ],
   tasks: [['subject','Тема поручения','text',''],['message','Описание задания','textarea','required']]
  };
+ if(kind==='pickup') fields.pickup.push(['attachments','Фото (можно несколько)','file:image/*','']);
+ if(kind==='returns') fields.returns.push(['attachments','QR-код, фото или PDF (можно несколько)','file:attachments','required']);
+ if(kind==='tasks') fields.tasks.push(['attachments','Фото или PDF (можно несколько)','file:attachments','']);
  return fields[kind] || [];
 }
 function renderRequestSection(name) {
@@ -273,6 +274,7 @@ function renderRequestSection(name) {
   form.innerHTML=requestFields(name).map(([key,label,type,req])=>{
    const required=req==='required'?' required':'';
    if(type==='textarea') return `<label class="full">${escapeHtml(label)}<textarea name="${key}"${required}></textarea></label>`;
+   if(type.startsWith('file:')) return `<label class="full">${escapeHtml(label)}<input name="${key}" type="file" accept="${type==='file:image/*'?'image/*':'image/*,.pdf,application/pdf'}" multiple${required}></label>`;
    if(type.startsWith('select:')) return `<label>${escapeHtml(label)}<select name="${key}"${required}><option value="">Выберите</option>${type.slice(7).split('|').map(v=>`<option>${escapeHtml(v)}</option>`).join('')}</select></label>`;
    return `<label>${escapeHtml(label)}<input name="${key}" type="${type}"${type==='number'?' min="0" step="any"':''}${required}></label>`;
   }).join('')+`<div class="full"><button class="primary" type="submit">Отправить заявку</button><p id="requestStatus" class="status" aria-live="polite"></p></div>`;
@@ -284,7 +286,10 @@ function renderRequestSection(name) {
 }
 async function submitClientRequest(event) {
  event.preventDefault(); const form=event.currentTarget; const btn=form.querySelector('button[type="submit"]'); const status=byId('requestStatus');
- const payload={}; new FormData(form).forEach((v,k)=>payload[k]=v);
+ const payload={}; const fd=new FormData(form); const files=fd.getAll('attachments').filter(v=>v instanceof File && v.size>0); fd.forEach((v,k)=>{if(k!=='attachments' && !(v instanceof File))payload[k]=v;});
+ const attachmentFiles=files; if(attachmentFiles.some(f=>f.size>10*1024*1024)){status.className='status error';status.textContent='Каждый файл должен быть не больше 10 МБ.';return;}
+ payload.attachments=await Promise.all(attachmentFiles.map(file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,mime_type:file.type||'application/octet-stream',content_base64:String(reader.result).split(',')[1]});reader.onerror=reject;reader.readAsDataURL(file);})));
+
  const type=byId('placeholderTitle').textContent.includes('Забор товара')?'pickup':byId('placeholderTitle').textContent.includes('Возвраты')?'returns':'task';
  btn.disabled=true; status.className='status muted'; status.textContent='Отправляем…';
  try {
@@ -306,8 +311,9 @@ async function loadClientRequests(container,filter='') {
   container.innerHTML='<h3>История заявок</h3>'+rows.slice().reverse().slice(0,30).map(x=>{
    const title=x.title||x.category||x.request_type||x.type||'Заявка'; const created=x.created_at||x.createdAt||x.date||''; const status=x.status||'Принята';
    let details=x.payload||x.data||{}; if(typeof details==='string')details={Описание:details};
-   const summary=Object.entries(details).map(([k,v])=>`${k}: ${v}`).join(' · ');
-   return `<div class="request-row"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(created)}${summary?' — '+escapeHtml(summary):''}</small><span class="request-badge">${escapeHtml(status)}</span></div>`;
+   const summary=Object.entries(details).filter(([k])=>k!=='attachments').map(([k,v])=>`${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · ');
+   const attachmentLinks=Array.isArray(details.attachments)?details.attachments.map(a=>a.url?`<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.name||'Вложение')}</a>`:escapeHtml(a.name||'Вложение')).join(' · '):'';
+   return `<div class="request-row"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(created)}${summary?' — '+escapeHtml(summary):''}</small>${attachmentLinks?`<div class="request-files">Файлы: ${attachmentLinks}</div>`:''}<span class="request-badge">${escapeHtml(status)}</span></div>`;
   }).join('');
  }catch(e){container.innerHTML='<h3>История заявок</h3><p class="status error">Не удалось загрузить историю: '+escapeHtml(e.message||'ошибка')+'</p>';}
 }
