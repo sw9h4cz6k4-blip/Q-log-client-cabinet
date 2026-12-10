@@ -103,6 +103,13 @@ tfoot td{background:#eaf2ff;color:#173b68;font-size:13px;font-weight:800;border-
 }
 @media(max-width:360px){.grid,.action-grid{gap:6px}.metric-card,.action-card{padding:8px 6px}.card-title,.action-card strong{font-size:11px}.metric{font-size:20px}th,td{font-size:9px;padding:7px 2px}}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aaf0;outline-offset:3px}
+
+.request-panel{margin-top:18px}.request-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.request-form label{font-size:12px;font-weight:650;color:#52677f;display:block}
+.request-form input,.request-form select,.request-form textarea{width:100%;margin-top:7px;padding:12px;border:1px solid #dfe7f1;border-radius:12px;background:#fff;color:#172d49;font:inherit;font-size:14px}
+.request-form textarea{min-height:100px;resize:vertical}.request-form .full{grid-column:1/-1}.request-form button{justify-self:start}
+.request-history{margin-top:18px}.request-row{padding:14px 0;border-bottom:1px solid #edf1f6}.request-row:last-child{border-bottom:0}.request-row strong{display:block;font-size:13px}.request-row small{display:block;color:#71839a;margin-top:5px;font-size:11px}.request-badge{display:inline-block;padding:5px 9px;background:#eaf2ff;color:#245eaf;border-radius:9px;font-size:11px;margin-top:7px}
+@media(max-width:520px){.request-form{grid-template-columns:1fr}.request-form .full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -161,7 +168,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aa
    <button class="back" type="button" onclick="showDashboard()">← На главную</button>
   </div>
  </section>
- <section id="placeholderSection" class="section-view hidden"><div class="card"><div class="card-icon" id="placeholderIcon">◈</div><h2 id="placeholderTitle">Раздел Q-log</h2><p class="muted" id="placeholderText">Этот раздел будет подключен на следующем этапе разработки.</p><button class="back" type="button" onclick="showDashboard()">← На главную</button></div></section>
+ <section id="placeholderSection" class="section-view hidden"><div class="card"><div class="card-icon" id="placeholderIcon">◈</div><h2 id="placeholderTitle">Раздел Q-log</h2><p class="muted" id="placeholderText">Выберите действие.</p><div id="requestPanel" class="request-panel hidden"></div><button class="back" type="button" onclick="showDashboard()">← На главную</button></div></section>
 </main>
 <nav id="bottomNav" class="bottom-nav hidden" aria-label="Основная навигация">
  <button class="nav-item active" type="button" onclick="showDashboard()"><b>⌂</b>Главная</button>
@@ -200,13 +207,13 @@ let exportObjectUrl = '';
 let exportFileName = '';
 
 const sectionInfo = {
- fbo: ['Отгрузки FBO', 'История отгрузок с маркетплейсов появится здесь после подключения журнала операций.', '⇧'],
+ fbo: ['Отгрузки FBO', 'История отгрузок с маркетплейсов.', '⇧'],
  finance: ['Финансы', 'Здесь будут отображаться счета, складские услуги, логистика и статусы оплаты.', '₽'],
- pickup: ['Забор товара от поставщика', 'Здесь появится форма создания заявки на забор товара.', '↗'],
- returns: ['Возвраты', 'Здесь появится форма заявки на забор возвратов.', '↶'],
- tasks: ['Задания Q-log', 'Здесь можно будет создавать поручения складу.', '✓'],
+ pickup: ['Забор товара от поставщика', 'Заполните заявку на забор товара.', '↗'],
+ returns: ['Возвраты', 'Заполните заявку на обработку возврата.', '↶'],
+ tasks: ['Задания Q-log', 'Создайте поручение для команды склада.', '✓'],
  contacts: ['Контакты Q-log', 'Здесь будут указаны телефон и способы связи с командой Q-log.', '☎'],
- events: ['Последние события', 'Здесь будет отображаться история ваших заявок, отгрузок и финансовых операций.', '◷']
+ events: ['Последние события', 'История заявок и операций вашего кабинета.', '◷']
 };
 
 function byId(id) { return document.getElementById(id); }
@@ -235,9 +242,74 @@ function openSection(name) {
  byId('placeholderSection').classList.remove('hidden');
  byId('placeholderTitle').textContent = info[0];
  byId('placeholderText').textContent = info[1];
- byId('placeholderIcon').textContent = info[2];
+  byId('placeholderIcon').textContent = info[2];
+ renderRequestSection(name);
  setActiveNav(name === 'tasks' ? 2 : name === 'events' ? 1 : -1);
  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function requestFields(kind) {
+ const fields = {
+  pickup: [
+   ['quantity','Количество мест/единиц','number','required'],['unit','Единица измерения','select:Паллеты|Короба|Штуки','required'],
+   ['volume','Объём, м³','number',''],['weight','Вес, кг','number',''],['date','Желаемая дата','date','required'],
+   ['contact','Контактное лицо','text','required'],['phone','Телефон','tel','required'],['address','Адрес забора','text','required'],
+   ['comment','Комментарий','textarea','']
+  ],
+  returns: [
+   ['quantity','Количество','number','required'],['unit','Единица измерения','select:Короба|Штуки|Паллеты','required'],
+   ['volume','Объём, м³','number',''],['weight','Вес, кг','number',''],['pickupDate','Дата забора','date','required'],
+   ['marketplace','Маркетплейс','select:Wildberries|Ozon|Яндекс Маркет|Другой','required'],['qr','QR-код / номер возврата','text','required'],['comment','Комментарий','textarea','']
+  ],
+  tasks: [['subject','Тема поручения','text',''],['message','Описание задания','textarea','required']]
+ };
+ return fields[kind] || [];
+}
+function renderRequestSection(name) {
+ const panel=byId('requestPanel'); panel.innerHTML=''; panel.classList.add('hidden');
+ if(['pickup','returns','tasks'].includes(name)) {
+  panel.classList.remove('hidden');
+  const form=document.createElement('form'); form.className='request-form'; form.id='clientRequestForm';
+  form.innerHTML=requestFields(name).map(([key,label,type,req])=>{
+   const required=req==='required'?' required':'';
+   if(type==='textarea') return `<label class="full">${escapeHtml(label)}<textarea name="${key}"${required}></textarea></label>`;
+   if(type.startsWith('select:')) return `<label>${escapeHtml(label)}<select name="${key}"${required}><option value="">Выберите</option>${type.slice(7).split('|').map(v=>`<option>${escapeHtml(v)}</option>`).join('')}</select></label>`;
+   return `<label>${escapeHtml(label)}<input name="${key}" type="${type}"${type==='number'?' min="0" step="any"':''}${required}></label>`;
+  }).join('')+`<div class="full"><button class="primary" type="submit">Отправить заявку</button><p id="requestStatus" class="status" aria-live="polite"></p></div>`;
+  form.addEventListener('submit',submitClientRequest); panel.appendChild(form);
+ }
+ if(['events','pickup','returns','tasks','fbo'].includes(name)) {
+  const hist=document.createElement('div'); hist.className='request-history'; hist.innerHTML='<h3>История заявок</h3><p class="muted">Загрузка…</p>'; panel.appendChild(hist); panel.classList.remove('hidden'); loadClientRequests(hist,name);
+ }
+}
+async function submitClientRequest(event) {
+ event.preventDefault(); const form=event.currentTarget; const btn=form.querySelector('button[type="submit"]'); const status=byId('requestStatus');
+ const payload={}; new FormData(form).forEach((v,k)=>payload[k]=v);
+ const type=byId('placeholderTitle').textContent.includes('Забор товара')?'pickup':byId('placeholderTitle').textContent.includes('Возвраты')?'returns':'task';
+ btn.disabled=true; status.className='status muted'; status.textContent='Отправляем…';
+ try {
+  const response=await fetch(API_URL+'/api/requests',{method:'POST',headers:{'Authorization':authHeader,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({request_type:type,title:byId('placeholderTitle').textContent,payload})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.detail||('Ошибка сервера '+response.status));
+  status.className='status ok'; status.textContent='Заявка отправлена. Спасибо!'; form.reset();
+  const history=byId('requestPanel').querySelector('.request-history'); if(history) await loadClientRequests(history);
+ } catch(e){status.className='status error';status.textContent='Не удалось отправить: '+(e.message||'проверьте соединение');}
+ finally{btn.disabled=false;}
+}
+async function loadClientRequests(container,filter='') {
+ try {
+  const response=await fetch(API_URL+'/api/requests',{headers:{'Authorization':authHeader,'Accept':'application/json'},cache:'no-store'});
+  const data=await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.detail||('HTTP '+response.status));
+  let rows=Array.isArray(data)?data:(Array.isArray(data.items)?data.items:Array.isArray(data.requests)?data.requests:[]);
+  if(filter && ['pickup','returns','tasks'].includes(filter)) {const target=filter==='tasks'?'task':filter;rows=rows.filter(x=>(x.request_type||x.type||'').toLowerCase()===target);}
+  if(!rows.length){container.innerHTML='<h3>История заявок</h3><p class="muted">Заявок пока нет.</p>';return;}
+  container.innerHTML='<h3>История заявок</h3>'+rows.slice().reverse().slice(0,30).map(x=>{
+   const title=x.title||x.request_type||x.type||'Заявка'; const created=x.created_at||x.createdAt||x.date||''; const status=x.status||'Принята';
+   let details=x.payload||x.data||{}; if(typeof details==='string')details={Описание:details};
+   const summary=Object.entries(details).map(([k,v])=>`${k}: ${v}`).join(' · ');
+   return `<div class="request-row"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(created)}${summary?' — '+escapeHtml(summary):''}</small><span class="request-badge">${escapeHtml(status)}</span></div>`;
+  }).join('');
+ }catch(e){container.innerHTML='<h3>История заявок</h3><p class="status error">Не удалось загрузить историю: '+escapeHtml(e.message||'ошибка')+'</p>';}
 }
 
 function setActiveNav(index) {
