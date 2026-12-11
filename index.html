@@ -110,6 +110,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aa
 .request-form textarea{min-height:100px;resize:vertical}.request-form .full{grid-column:1/-1}.request-form button{justify-self:start}
 .request-history{margin-top:18px}.request-files{font-size:12px;margin-top:7px;display:flex;gap:8px;flex-wrap:wrap}.request-files a{color:#2468d8;text-decoration:underline}.request-row{padding:14px 0;border-bottom:1px solid #edf1f6}.request-row:last-child{border-bottom:0}.request-row strong{display:block;font-size:13px}.request-row small{display:block;color:#71839a;margin-top:5px;font-size:11px}.request-badge{display:inline-block;padding:5px 9px;background:#eaf2ff;color:#245eaf;border-radius:9px;font-size:11px;margin-top:7px}
 @media(max-width:520px){.request-form{grid-template-columns:1fr}.request-form .full{grid-column:auto}}
+
+.admin-panel{margin-top:22px}.admin-panel .card{padding:24px;border-radius:22px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.admin-form label{font-size:12px;font-weight:650;color:#52677f}
+.admin-form input,.admin-form textarea{margin-top:7px}
+.admin-form .full{grid-column:1/-1}
+.admin-client{padding:15px 0;border-bottom:1px solid #edf1f6;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.admin-client:last-child{border-bottom:0}.admin-client strong{display:block}.admin-client small{display:block;color:#71839a;margin-top:5px}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{background:#eaf2ff;color:#1d5db3;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
+.admin-status{min-height:18px;font-size:13px;margin:10px 0}
+@media(max-width:520px){.admin-form{grid-template-columns:1fr}.admin-form .full{grid-column:auto}.admin-panel .card{padding:15px}}
+
 </style>
 </head>
 <body>
@@ -121,13 +134,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aa
  <section id="loginSection" class="login-wrap">
   <div class="card">
    <h1>Вход в личный кабинет</h1>
-   <p class="muted">Введите логин и пароль для доступа к данным вашего склада.</p>
+   <p class="muted">Введите логин и пароль клиента или администратора Q-log.</p>
    <form id="loginForm" onsubmit="handleLogin(event)">
     <input id="username" name="username" placeholder="Логин" autocomplete="username" required>
     <input id="password" name="password" type="password" placeholder="Пароль" autocomplete="current-password" required>
     <button id="loginButton" class="primary" type="submit">Войти</button>
    </form>
    <p id="error" class="status error" role="alert" aria-live="polite"></p>
+  </div>
+ </section>
+ <section id="adminSection" class="admin-panel hidden">
+  <div class="card">
+   <div class="admin-head"><div><h1>Управление клиентами</h1><p class="muted">Добавляйте клиентов и назначайте им склады МойСклад. Все клиенты используют одну программу.</p></div><button class="primary" type="button" onclick="resetAdminForm()">+ Добавить клиента</button></div>
+   <p id="adminStatus" class="admin-status muted" role="status" aria-live="polite"></p>
+   <div id="adminClientsList"><p class="muted">Загрузка списка клиентов...</p></div>
+   <form id="adminClientForm" class="admin-form hidden" onsubmit="saveAdminClient(event)">
+    <input id="adminClientId" type="hidden">
+    <label>Название клиента<input id="adminClientName" required minlength="2" maxlength="160" placeholder="Например, ИП Дронова"></label>
+    <label>Логин<input id="adminClientUsername" required minlength="3" maxlength="80" pattern="[A-Za-z0-9_.@-]+" placeholder="login_client"></label>
+    <label>Пароль<input id="adminClientPassword" type="password" minlength="8" maxlength="256" placeholder="Не менее 8 символов"></label>
+    <label>API-токен МойСклад<input id="adminClientToken" type="password" minlength="20" placeholder="Токен клиента"></label>
+    <label class="full">ID складов МойСклад<input id="adminClientWarehouses" required placeholder="Вставьте ID складов через запятую или с новой строки"></label>
+    <div class="admin-actions full"><button id="adminSaveButton" class="primary" type="submit">Создать клиента</button><button class="secondary" type="button" onclick="byId('adminClientForm').classList.add('hidden')">Отмена</button></div>
+   </form>
+   <button class="back" type="button" onclick="logout()">← Выйти из панели администратора</button>
   </div>
  </section>
  <section id="dashboard" class="hidden">
@@ -332,32 +362,50 @@ function setStatus(message, type = 'muted') {
 }
 
 async function handleLogin(event) {
- if (event) event.preventDefault();
- const username = byId('username').value.trim();
- const password = byId('password').value;
- const error = byId('error');
- const button = byId('loginButton');
- if (!username || !password) {
-  error.textContent = 'Введите логин и пароль.';
-  return;
- }
- error.textContent = '';
- button.disabled = true;
- button.textContent = 'Проверка...';
- authHeader = 'Basic ' + btoa(unescape(encodeURIComponent(username + ':' + password)));
- try {
-  await loadProducts(true);
+  if (event) event.preventDefault();
+  const username = byId('username').value.trim();
+  const password = byId('password').value;
+  const error = byId('error');
+  const button = byId('loginButton');
+  if (!username || !password) { error.textContent = 'Введите логин и пароль.'; return; }
+  error.textContent = ''; button.disabled = true; button.textContent = 'Проверка...';
+  authHeader = 'Basic ' + btoa(unescape(encodeURIComponent(username + ':' + password)));
+  try {
+    // Сначала проверяем обычный клиентский доступ.
+    try {
+      await loadProducts(true);
+      enterClientCabinet();
+      return;
+    } catch (clientError) {
+      // Если это не клиент, проверяем отдельную серверную роль администратора.
+      const response = await fetch(API_URL + '/api/admin/clients', {
+        headers: {'Authorization': authHeader, 'Accept':'application/json'}, cache:'no-store'
+      });
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) {
+        const detail=data.detail||clientError.message||'Неверный логин или пароль';
+        throw new Error(typeof detail==='string'?detail:JSON.stringify(detail));
+      }
+      byId('loginSection').classList.add('hidden');
+      byId('dashboard').classList.add('hidden');
+      byId('stockSection').classList.add('hidden');
+      byId('placeholderSection').classList.add('hidden');
+      byId('adminSection').classList.remove('hidden');
+      byId('bottomNav').classList.add('hidden');
+      await loadAdminClients(data);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  } catch (e) {
+    authHeader='';
+    error.textContent=e&&e.message?e.message:'Не удалось войти. Проверьте соединение и данные.';
+  } finally { button.disabled=false; button.textContent='Войти'; }
+}
+function enterClientCabinet(){
   byId('loginSection').classList.add('hidden');
+  byId('adminSection').classList.add('hidden');
   byId('dashboard').classList.remove('hidden');
   byId('bottomNav').classList.remove('hidden');
-  window.scrollTo({top: 0, behavior: 'smooth'});
- } catch (e) {
-  authHeader = '';
-  error.textContent = e && e.message ? e.message : 'Не удалось войти. Проверьте соединение и данные.';
- } finally {
-  button.disabled = false;
-  button.textContent = 'Войти';
- }
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 async function loadProducts(checkLogin = false) {
@@ -551,10 +599,62 @@ function closeExportModal() {
  byId('exportModal').classList.add('hidden');
 }
 
+
+let adminClients=[];
+function adminMessage(msg,type='muted'){const el=byId('adminStatus');if(el){el.textContent=msg;el.className='admin-status '+type;}}
+async function adminFetch(path,options={}){
+ const response=await fetch(API_URL+path,{...options,headers:{'Authorization':authHeader,'Accept':'application/json',...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){const d=data.detail||data.message||('HTTP '+response.status);throw new Error(typeof d==='string'?d:JSON.stringify(d));}
+ return data;
+}
+async function loadAdminClients(initialData=null){
+ try{const data=initialData||await adminFetch('/api/admin/clients');adminClients=Array.isArray(data.items)?data.items:[];renderAdminClients();}
+ catch(e){adminMessage('Не удалось загрузить клиентов: '+e.message,'error');}
+}
+function renderAdminClients(){
+ const host=byId('adminClientsList');
+ if(!adminClients.length){host.innerHTML='<p class="muted">Клиентов пока нет. Создайте первого клиента.</p>';return;}
+ host.innerHTML=adminClients.map(c=>`<div class="admin-client"><div><strong>${escapeHtml(c.client_name)}</strong><small>Логин: ${escapeHtml(c.username)} · Склады: ${escapeHtml((c.warehouse_ids||[]).join(', '))} · ${c.active?'Активен':'Отключён'}</small></div><div class="admin-actions"><button class="secondary" type="button" onclick="editAdminClient('${escapeHtml(c.id)}')">Изменить</button>${c.active?`<button class="secondary" type="button" onclick="disableAdminClient('${escapeHtml(c.id)}')">Отключить</button>`:''}</div></div>`).join('');
+}
+function resetAdminForm(){
+ const f=byId('adminClientForm');f.reset();byId('adminClientId').value='';byId('adminClientToken').required=true;byId('adminClientPassword').required=true;
+ byId('adminClientForm').classList.remove('hidden');byId('adminSaveButton').textContent='Создать клиента';adminMessage('Заполните данные нового клиента.');byId('adminClientForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editAdminClient(id){
+ const c=adminClients.find(x=>String(x.id)===String(id));if(!c)return;
+ byId('adminClientForm').classList.remove('hidden');byId('adminClientId').value=c.id;
+ byId('adminClientName').value=c.client_name||'';byId('adminClientUsername').value=c.username||'';
+ byId('adminClientPassword').value='';byId('adminClientPassword').required=false;
+ byId('adminClientToken').value='';byId('adminClientToken').required=false;
+ byId('adminClientWarehouses').value=(c.warehouse_ids||[]).join('\n');
+ byId('adminSaveButton').textContent='Сохранить изменения';adminMessage('При редактировании пароль и токен меняются только если вы введёте новые значения.');
+ byId('adminClientForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveAdminClient(event){
+ event.preventDefault();const id=byId('adminClientId').value;
+ const body={client_name:byId('adminClientName').value.trim(),username:byId('adminClientUsername').value.trim(),
+ warehouse_ids:byId('adminClientWarehouses').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean)};
+ const password=byId('adminClientPassword').value,token=byId('adminClientToken').value;
+ if(password)body.password=password;if(token)body.moysklad_token=token;
+ if(!id&&(!password||!token)){adminMessage('Для нового клиента обязательны пароль и API-токен.','error');return;}
+ const btn=byId('adminSaveButton');btn.disabled=true;
+ try{await adminFetch(id?('/api/admin/clients/'+encodeURIComponent(id)):'/api/admin/clients',{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ adminMessage(id?'Клиент обновлён.':'Клиент создан.','ok');byId('adminClientForm').classList.add('hidden');await loadAdminClients();}
+ catch(e){adminMessage('Ошибка сохранения: '+e.message,'error');}
+ finally{btn.disabled=false;}
+}
+async function disableAdminClient(id){
+ if(!confirm('Отключить доступ этому клиенту?'))return;
+ try{await adminFetch('/api/admin/clients/'+encodeURIComponent(id),{method:'DELETE'});adminMessage('Доступ клиента отключён.','ok');await loadAdminClients();}
+ catch(e){adminMessage('Не удалось отключить: '+e.message,'error');}
+}
+
 function logout() {
  authHeader = '';
  items = [];
  byId('dashboard').classList.add('hidden');
+ byId('adminSection').classList.add('hidden');
  byId('stockSection').classList.add('hidden');
  byId('placeholderSection').classList.add('hidden');
  byId('bottomNav').classList.add('hidden');
