@@ -1,4 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b4d">
+<title>Q-log — личный кабинет</title>
+<style>
+:root{
+ --navy:#102b4d;--navy2:#0b1f3a;--blue:#2468d8;--blue2:#1855bd;
+ --pale:#eaf2ff;--bg:#f3f6fb;--text:#172d49;--muted:#71839a;
+ --line:#e5ebf3;--white:#fff;--green:#16865b;--orange:#d98219;
+ --shadow:0 10px 30px rgba(20,49,86,.075);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,rgba(57,119,210,.08),transparent 34%),#f3f6fb;color:var(--text);font-family:Inter,Arial,Helvetica,sans-serif;letter-spacing:-.01em}
+button,input{font:inherit}button{cursor:pointer}
+.topbar{min-height:78px;padding:15px max(22px,calc((100% - 1160px)/2));background:linear-gradient(112deg,#0b1f3a,#123c6c 58%,#1d5aa0);color:white;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 5px 22px rgba(8,31,59,.14)}
+.brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;letter-spacing:-.035em}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#70b6ff,#2468d8);box-shadow:0 5px 15px #061c3a55;display:grid;place-items:center;font-size:23px;font-weight:800}
+.brand-sub{display:block;font-size:11px;font-weight:400;color:#c5d8f0;margin-top:3px}
+.top-actions{display:flex;align-items:center;gap:14px;font-size:12px;color:#dceaff}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#26d58a;margin-right:6px}
+.icon-btn{width:39px;height:39px;border:1px solid #ffffff30;background:#ffffff12;color:white;border-radius:13px}
+main{max-width:1160px;margin:27px auto 112px;padding:0 22px}
+.welcome{position:relative;overflow:hidden;min-height:166px;padding:30px 34px;margin-bottom:22px;border-radius:24px;color:white;background:linear-gradient(112deg,#102f56,#1c5aa2 68%,#4e91d8);box-shadow:0 14px 34px rgba(24,76,137,.16)}
+.welcome:after{content:"";position:absolute;width:310px;height:310px;border:42px solid #ffffff13;border-radius:50%;right:-35px;top:-112px;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff05}
+.welcome h1{font-size:30px;font-weight:750;letter-spacing:-.035em;margin:0 0 9px;position:relative;z-index:1}
+.welcome p{font-size:14px;color:#e0edff;margin:0;position:relative;z-index:1}
+.welcome-tag{display:inline-flex;margin-top:19px;padding:8px 13px;border:1px solid #ffffff25;border-radius:20px;background:#ffffff17;color:#eaf4ff;font-size:11px;position:relative;z-index:1}
+.grid,.action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.action-grid{margin-top:17px}
+.card{min-width:0;background:white;border:1px solid rgba(222,231,243,.95);border-radius:21px;box-shadow:var(--shadow)}
+.metric-card{min-height:166px;padding:20px 21px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;overflow:hidden;transition:.18s}
+.metric-card:after{content:"";position:absolute;width:145px;height:145px;border-radius:50%;background:linear-gradient(145deg,#eff5ff,#e5efff);right:-60px;top:-62px}
+.metric-card:hover,.action-card:hover{transform:translateY(-3px);border-color:#c5d8f4;box-shadow:0 15px 32px rgba(24,76,137,.12)}
+.card-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.card-icon,.action-icon,.event-icon{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#edf4ff,#e2edff);color:#2869cf;display:grid;place-items:center;font-size:22px;box-shadow:inset 0 0 0 1px #dce9fb;flex-shrink:0}
+.arrow{font-size:24px;color:#6b94ce;font-weight:500}
+.card-title{font-size:16px;font-weight:750;margin-top:15px;letter-spacing:-.02em}
+.metric{font-size:31px;font-weight:800;color:#173b68;margin-top:7px}.card-sub{font-size:12px;color:#8291a6;margin-top:4px}
+.action-card{min-height:166px;padding:20px 21px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;text-align:left;color:var(--text);transition:.18s}
+.action-card strong{display:block;font-size:16px;font-weight:750;margin-bottom:5px;letter-spacing:-.02em}
+.action-card span:not(.arrow){font-size:12px;color:var(--muted)}
+.action-card>.arrow{position:absolute;right:19px;top:20px}
+.help{margin-top:19px;border-radius:21px;padding:20px 24px;color:white;background:linear-gradient(110deg,#12345e,#1d5da8);box-shadow:0 10px 26px rgba(17,63,115,.14);display:flex;align-items:center;justify-content:space-between;gap:15px}
+.help strong{font-size:16px}.help p{font-size:12px;color:#d9e8fb;margin:5px 0 0}
+.help button{background:white;color:var(--navy);border:0;border-radius:12px;padding:12px 17px;font-weight:700;white-space:nowrap}
+.events{margin-top:19px;overflow:hidden}.events-head{display:flex;align-items:center;justify-content:space-between;padding:20px 23px;border-bottom:1px solid var(--line)}
+.events-head h2{font-size:17px;margin:0}.events-head a{color:var(--blue);font-size:13px;font-weight:650;text-decoration:none}
+.event{display:flex;align-items:center;gap:13px;padding:16px 23px;border-bottom:1px solid #edf1f6}.event:last-child{border-bottom:0}
+.event-icon{width:42px;height:42px;flex:0 0 42px;border-radius:14px}.event-main{flex:1;min-width:0}
+.event-main strong{font-size:13px;display:block}.event-main span{font-size:12px;color:var(--muted);display:block;margin-top:5px}
+.login-wrap{max-width:440px;margin:66px auto}.login-wrap .card{padding:30px;border-radius:23px}
+.login-wrap h1{font-size:24px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+input{width:100%;padding:14px 15px;border:1px solid #dfe7f1;border-radius:13px;margin-top:12px;font-size:15px;outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2764d81a}
+.primary{background:linear-gradient(110deg,#276cdb,#1b56bb);color:white;border:0;border-radius:13px;padding:13px 18px;font-weight:700;box-shadow:0 5px 13px #2468d82b}
+.primary:disabled{opacity:.6;cursor:wait}.login-wrap .primary{width:100%;margin-top:14px}
+.status{font-size:13px;margin-top:12px;min-height:18px}.error{color:#c0392b}.ok{color:var(--green)}.hidden{display:none!important}
+.section-view{margin-top:22px}.section-view .card{padding:26px;border-radius:22px}.section-view h2{font-size:22px;margin:0 0 8px}
+.section-view .back{margin-top:18px;background:#eaf2ff;color:var(--blue);border:0;border-radius:12px;padding:11px 15px;font-weight:700}
+.stock-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.stock-toolbar input{max-width:360px;margin:0}.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;table-layout:fixed}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf1f6;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+th{color:var(--muted);font-size:11px;background:#f6f8fc}.right{text-align:right}.qty{font-weight:700}
+tfoot td{background:#eaf2ff;color:#173b68;font-size:13px;font-weight:800;border-top:2px solid #c9dcf8;border-bottom:0;padding-top:13px;padding-bottom:13px}
+.note{font-size:11px;color:#94a1b2;margin-top:15px}
+.export-modal{position:fixed;inset:0;z-index:50;background:rgba(7,24,45,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.export-panel{width:min(680px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.export-panel h2{font-size:20px;margin:0 0 8px;color:#173b68}
+.export-panel p{font-size:13px;line-height:1.5;color:#64758b;margin:0 0 14px}.export-panel a{color:#1b56bb;font-weight:700}.export-panel code{display:block;overflow-wrap:anywhere;padding:10px 12px;background:#f2f6fc;border-radius:9px;color:#173b68;font-size:12px}
+.export-panel textarea{display:block;width:100%;min-height:210px;resize:vertical;border:1px solid #dfe7f1;border-radius:12px;padding:12px;font:12px/1.45 Consolas,monospace;white-space:pre;overflow:auto;margin:0 0 14px}
+.export-actions{display:flex;flex-wrap:wrap;gap:9px}
+.export-actions button{border:0;border-radius:11px;padding:11px 14px;font-weight:700}
+.export-actions .secondary{background:#eaf2ff;color:#1d5db3}
+.export-actions .primary{margin:0}
+.export-close{float:right;background:#f0f3f8;color:#50627a;border:0;border-radius:10px;padding:7px 11px;font-size:18px}
+@media(max-width:520px){.export-panel{padding:17px;border-radius:16px}.export-panel h2{font-size:18px}.export-actions button{width:100%}}
+.bottom-nav{position:fixed;z-index:10;bottom:16px;left:50%;transform:translateX(-50%);width:min(700px,calc(100% - 28px));padding:8px;border-radius:21px;background:linear-gradient(110deg,#0c2340,#173f6c);box-shadow:0 14px 38px rgba(9,34,64,.25);display:grid;grid-template-columns:repeat(4,1fr)}
+.nav-item{background:transparent;border:0;border-radius:15px;color:#c5d4e7;padding:9px 5px;font-size:11px}.nav-item b{display:block;font-size:18px;margin-bottom:5px}.nav-item.active{background:linear-gradient(120deg,#347ce5,#2462c8);color:white}
+@media(max-width:760px){
+ main{margin:14px auto 110px;padding:0 10px}.topbar{padding:13px 15px;min-height:68px}.brand{font-size:21px}.brand-mark{width:38px;height:38px}
+ .grid,.action-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.action-grid{margin-top:8px}
+ .metric-card,.action-card{min-width:0;min-height:125px;padding:10px 8px;border-radius:15px}
+ .card-icon,.action-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px}
+ .card-icon:before,.action-icon:before{font-size:18px}
+ .card-title,.action-card strong{font-size:12px;line-height:1.25;margin-top:8px;overflow-wrap:anywhere}
+ .action-card strong{margin-top:0}.action-card{justify-content:space-between;gap:6px}
+ .action-card span:not(.arrow){font-size:10px;line-height:1.25}.action-card>.arrow{right:8px;top:9px;font-size:17px}
+ .metric{font-size:22px;margin-top:4px}.card-sub{font-size:10px;line-height:1.2}
+ .welcome{padding:20px 17px;min-height:139px;border-radius:19px;margin-bottom:13px}.welcome h1{font-size:25px}.welcome-tag{margin-top:14px}
+ .help{padding:17px;border-radius:18px}.events-head{padding:16px}.event{padding:13px 15px}
+ .section-view .card{padding:14px 10px}.section-view h2{font-size:19px}.table-wrap{overflow-x:hidden}
+ table{width:100%;min-width:0;table-layout:fixed}
+ th,td{padding:8px 3px;font-size:10px;line-height:1.3;overflow-wrap:anywhere;vertical-align:middle}
+ th{font-size:9px;white-space:normal;padding-top:9px;padding-bottom:9px}
+ th:nth-child(1),td:nth-child(1){width:39%}th:nth-child(2),td:nth-child(2){width:17%}
+ th:nth-child(3),td:nth-child(3){width:15%}th:nth-child(4),td:nth-child(4){width:14%}th:nth-child(5),td:nth-child(5){width:15%}
+ .right{text-align:center}.qty{font-size:10px;white-space:nowrap}.stock-toolbar{gap:9px}
+ .stock-toolbar input{max-width:100%;font-size:13px}.stock-toolbar button{width:100%}
+ tfoot td{font-size:10px;padding:10px 2px;overflow-wrap:normal}.bottom-nav{width:calc(100% - 16px);bottom:7px}
+}
+@media(max-width:360px){.grid,.action-grid{gap:6px}.metric-card,.action-card{padding:8px 6px}.card-title,.action-card strong{font-size:11px}.metric{font-size:20px}th,td{font-size:9px;padding:7px 2px}}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aaf0;outline-offset:3px}
 
+.request-panel{margin-top:18px}.request-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.request-form label{font-size:12px;font-weight:650;color:#52677f;display:block}
+.request-form input,.request-form select,.request-form textarea{width:100%;margin-top:7px;padding:12px;border:1px solid #dfe7f1;border-radius:12px;background:#fff;color:#172d49;font:inherit;font-size:14px}
+.request-form textarea{min-height:100px;resize:vertical}.request-form .full{grid-column:1/-1}.request-form button{justify-self:start}
+.request-history{margin-top:18px}.request-files{font-size:12px;margin-top:7px;display:flex;gap:8px;flex-wrap:wrap}.request-files a{color:#2468d8;text-decoration:underline}.request-row{padding:14px 0;border-bottom:1px solid #edf1f6}.request-row:last-child{border-bottom:0}.request-row strong{display:block;font-size:13px}.request-row small{display:block;color:#71839a;margin-top:5px;font-size:11px}.request-badge{display:inline-block;padding:5px 9px;background:#eaf2ff;color:#245eaf;border-radius:9px;font-size:11px;margin-top:7px}
+@media(max-width:520px){.request-form{grid-template-columns:1fr}.request-form .full{grid-column:auto}}
+
+.admin-panel{margin-top:22px}.admin-panel .card{padding:24px;border-radius:22px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.admin-form label{font-size:12px;font-weight:650;color:#52677f}
+.admin-form input,.admin-form textarea{margin-top:7px}
+.admin-form .full{grid-column:1/-1}
+.admin-client{padding:15px 0;border-bottom:1px solid #edf1f6;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.admin-client:last-child{border-bottom:0}.admin-client strong{display:block}.admin-client small{display:block;color:#71839a;margin-top:5px}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{background:#eaf2ff;color:#1d5db3;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
+.admin-status{min-height:18px;font-size:13px;margin:10px 0}
+@media(max-width:520px){.admin-form{grid-template-columns:1fr}.admin-form .full{grid-column:auto}.admin-panel .card{padding:15px}}
+
+
+
+/* ===== Q-LOG: GRAPHITE + AMBER THEME ===== */
+:root{
+ --navy:#292d31;--navy2:#1d2024;--blue:#e58a32;--blue2:#c96d20;
+ --pale:#fff0df;--bg:#303438;--text:#f1f1ef;--muted:#c0c2c3;
+ --line:rgba(255,255,255,.13);--white:#303438;--green:#55bd88;--orange:#f09a42;
+ --shadow:0 10px 30px rgba(0,0,0,.22);
+}
+html{min-height:100%;background:#292d31}
+body{
+ min-height:100vh;margin:0;color:var(--text);
+ background:linear-gradient(rgba(20,23,26,.43),rgba(20,23,26,.55)),
+ url('./images/warehouse-bg.png') center center / cover fixed no-repeat;
+}
+.topbar{background:linear-gradient(112deg,#1d2024,#292d31 58%,#383d42);color:#f1f1ef;box-shadow:0 5px 22px rgba(0,0,0,.28);border-bottom:1px solid var(--line)}
+.brand-mark{background:linear-gradient(145deg,#f09a42,#c96d20);color:#202326;box-shadow:0 5px 15px #0007}
+.brand-sub,.top-actions{color:#c0c2c3}
+.icon-btn{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f1f1ef}
+.online-dot{background:#55bd88}
+main{color:var(--text)}
+.welcome{color:#f1f1ef;background:linear-gradient(112deg,rgba(29,32,36,.94),rgba(41,45,49,.91) 68%,rgba(69,74,78,.88));border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.welcome p{color:#d4d5d4}.welcome-tag{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f1f1ef}
+.card,.login-wrap .card,.section-view .card,.admin-panel .card{background:rgba(41,45,49,.94);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(9px)}
+.metric-card,.action-card{color:var(--text)}
+.metric-card:after{background:linear-gradient(145deg,rgba(229,138,50,.16),rgba(201,109,32,.08))}
+.metric-card:hover,.action-card:hover{transform:translateY(-3px);border-color:rgba(229,138,50,.55);box-shadow:0 15px 32px rgba(0,0,0,.3)}
+.card-icon,.action-icon,.event-icon{background:linear-gradient(145deg,rgba(229,138,50,.2),rgba(201,109,32,.1));color:#f09a42;box-shadow:inset 0 0 0 1px rgba(229,138,50,.22)}
+.arrow{color:#f09a42}.card-title,.metric{color:#f1f1ef}.card-sub,.muted,.note{color:var(--muted)}
+.action-card span:not(.arrow){color:var(--muted)}
+.help{color:#f1f1ef;background:linear-gradient(110deg,rgba(29,32,36,.96),rgba(48,52,56,.96));border:1px solid var(--line);box-shadow:var(--shadow)}
+.help p{color:#c0c2c3}.help button{background:#e58a32;color:#202326;border:0}
+.events-head{border-bottom:1px solid var(--line)}.events-head h2,.event-main strong{color:#f1f1ef}.events-head a{color:#f09a42}
+.event{border-bottom:1px solid var(--line)}.event-main span{color:var(--muted)}
+.login-wrap h1,.section-view h2,.admin-head h1{color:#f1f1ef}
+input,.request-form input,.request-form select,.request-form textarea,.export-panel textarea{
+ background:rgba(29,32,36,.92);color:#f1f1ef;border:1px solid rgba(255,255,255,.17)
+}
+input::placeholder,.request-form input::placeholder,.request-form textarea::placeholder{color:#9fa3a5}
+input:focus,.request-form input:focus,.request-form select:focus,.request-form textarea:focus{border-color:#e58a32;box-shadow:0 0 0 3px rgba(229,138,50,.17)}
+.primary{background:linear-gradient(110deg,#f09a42,#c96d20);color:#202326;box-shadow:0 5px 13px rgba(229,138,50,.22)}
+.secondary,.section-view .back{background:rgba(229,138,50,.16);color:#f6b36e;border:1px solid rgba(229,138,50,.25)}
+.status.error,.error{color:#ff9a8f}.ok{color:#55bd88}
+.stock-toolbar input{background:rgba(29,32,36,.92)}
+.table-wrap{border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{color:#f1f1ef}th,td{border-bottom:1px solid var(--line)}th{color:#c0c2c3;background:rgba(29,32,36,.94)}
+tfoot td{background:rgba(229,138,50,.15);color:#ffd09f;border-top:2px solid rgba(229,138,50,.45)}
+.request-form label,.admin-form label{color:#d5d6d5}
+.request-files a{color:#f09a42}.request-row{border-bottom:1px solid var(--line)}.request-row strong{color:#f1f1ef}.request-row small{color:var(--muted)}
+.request-badge{background:rgba(229,138,50,.16);color:#ffd09f;border:1px solid rgba(229,138,50,.2)}
+.admin-client{border-bottom:1px solid var(--line)}.admin-client small{color:var(--muted)}
+.export-modal{background:rgba(7,9,11,.78)}.export-panel{background:#292d31;color:#f1f1ef;border:1px solid var(--line)}
+.export-panel h2{color:#f1f1ef}.export-panel p{color:#c0c2c3}.export-panel a{color:#f09a42}
+.export-panel code{background:#1d2024;color:#ffd09f}.export-actions .secondary{background:rgba(229,138,50,.16);color:#ffd09f}
+.export-close{background:#3b4045;color:#f1f1ef}
+.bottom-nav{background:linear-gradient(110deg,#1d2024,#303438);border:1px solid var(--line);box-shadow:0 14px 38px rgba(0,0,0,.42)}
+.nav-item{color:#c0c2c3}.nav-item.active{background:linear-gradient(120deg,#f09a42,#c96d20);color:#202326}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f09a42;outline-offset:3px}
+@media(max-width:760px){body{background-attachment:scroll;background-position:center top;background-size:auto 100vh}}
+
+
+
+/* ===== Q-LOG: GRAPHITE + AMBER THEME OVERRIDE ===== */
 /* ===== Q-LOG: GRAPHITE + AMBER THEME ===== */
 
 :root{
@@ -214,3 +401,554 @@ tfoot td{
   background-size:auto 100vh;
  }
 }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">Q</div><div>Q-log<span class="brand-sub">Личный кабинет клиента</span></div></div>
+ <div class="top-actions"><span><i class="online-dot"></i>Онлайн</span><button class="icon-btn" type="button" aria-label="Уведомления">♧</button></div>
+</header>
+<main>
+ <section id="loginSection" class="login-wrap">
+  <div class="card">
+   <h1>Вход в личный кабинет</h1>
+   <p class="muted">Введите логин и пароль клиента или администратора Q-log.</p>
+   <form id="loginForm" onsubmit="handleLogin(event)">
+    <input id="username" name="username" placeholder="Логин" autocomplete="username" required>
+    <input id="password" name="password" type="password" placeholder="Пароль" autocomplete="current-password" required>
+    <button id="loginButton" class="primary" type="submit">Войти</button>
+   </form>
+   <p id="error" class="status error" role="alert" aria-live="polite"></p>
+  </div>
+ </section>
+ <section id="adminSection" class="admin-panel hidden">
+  <div class="card">
+   <div class="admin-head"><div><h1>Управление клиентами</h1><p class="muted">Добавляйте клиентов и назначайте им склады МойСклад. Все клиенты используют одну программу.</p></div><button class="primary" type="button" onclick="resetAdminForm()">+ Добавить клиента</button></div>
+   <p id="adminStatus" class="admin-status muted" role="status" aria-live="polite"></p>
+   <div id="adminClientsList"><p class="muted">Загрузка списка клиентов...</p></div>
+   <form id="adminClientForm" class="admin-form hidden" onsubmit="saveAdminClient(event)">
+    <input id="adminClientId" type="hidden">
+    <label>Название клиента<input id="adminClientName" required minlength="2" maxlength="160" placeholder="Например, ИП Дронова"></label>
+    <label>Логин<input id="adminClientUsername" required minlength="3" maxlength="80" pattern="[A-Za-z0-9_.@-]+" placeholder="login_client"></label>
+    <label>Пароль<input id="adminClientPassword" type="password" minlength="8" maxlength="256" placeholder="Не менее 8 символов"></label>
+    <label>API-токен МойСклад<input id="adminClientToken" type="password" minlength="20" placeholder="Токен клиента"></label>
+    <label class="full">ID складов МойСклад<input id="adminClientWarehouses" required placeholder="Вставьте ID складов через запятую или с новой строки"></label>
+    <div class="admin-actions full"><button id="adminSaveButton" class="primary" type="submit">Создать клиента</button><button class="secondary" type="button" onclick="byId('adminClientForm').classList.add('hidden')">Отмена</button></div>
+   </form>
+   <button class="back" type="button" onclick="logout()">← Выйти из панели администратора</button>
+  </div>
+ </section>
+ <section id="dashboard" class="hidden">
+  <div class="welcome"><h1>Добрый день!</h1><p>Ваш складской кабинет Q-log</p><span class="welcome-tag">Ваш склад. Под вашим контролем.</span></div>
+  <div class="grid">
+   <button class="card metric-card" type="button" onclick="openSection('stock')"><div class="card-top"><div class="card-icon">▦</div><span class="arrow">›</span></div><div><div class="card-title">Мои остатки</div><div class="metric" id="count">—</div><div class="card-sub">Позиций товара</div></div></button>
+   <button class="card metric-card" type="button" onclick="openSection('fbo')"><div class="card-top"><div class="card-icon">⇧</div><span class="arrow">›</span></div><div><div class="card-title">Отгрузки FBO</div><div class="metric">—</div><div class="card-sub">История отгрузок</div></div></button>
+   <button class="card metric-card" type="button" onclick="openSection('finance')"><div class="card-top"><div class="card-icon">₽</div><span class="arrow">›</span></div><div><div class="card-title">Финансы</div><div class="metric" style="font-size:19px">Счета и платежи</div><div class="card-sub">История финансовых операций</div></div></button>
+  </div>
+  <div class="action-grid">
+   <button class="card action-card" type="button" onclick="openSection('pickup')"><div class="action-icon">↗</div><div><strong>Забор товара</strong><span>Новая заявка</span></div><span class="arrow">›</span></button>
+   <button class="card action-card" type="button" onclick="openSection('returns')"><div class="action-icon">↶</div><div><strong>Возвраты</strong><span>Оформить заявку</span></div><span class="arrow">›</span></button>
+   <button class="card action-card" type="button" onclick="openSection('tasks')"><div class="action-icon">✓</div><div><strong>Задания Q-log</strong><span>Новое поручение</span></div><span class="arrow">›</span></button>
+  </div>
+  <div class="help"><div><strong>Нужна помощь?</strong><p>Свяжитесь с командой Q-log</p></div><button type="button" onclick="openSection('contacts')">Контакты&nbsp; ›</button></div>
+  <div class="card events">
+   <div class="events-head"><h2>Последние события</h2><a href="#" onclick="openSection('events');return false">Все события&nbsp; ›</a></div>
+   <div class="event"><div class="event-icon">↗</div><div class="event-main"><strong>Отгрузки FBO</strong><span>Здесь будут отображаться ваши последние отгрузки</span></div></div>
+   <div class="event"><div class="event-icon">₽</div><div class="event-main"><strong>Счета и платежи</strong><span>Здесь будут отображаться финансовые события</span></div></div>
+  </div>
+ </section>
+ <section id="stockSection" class="section-view hidden">
+  <div class="card">
+   <h2>Мои остатки</h2><p class="muted">Текущие данные по выделенному складу.</p>
+   <p class="muted">Склад: <b id="warehouse">Ваш склад</b></p>
+   <div class="stock-toolbar">
+    <input id="search" placeholder="Поиск по названию или артикулу" oninput="showProducts()" aria-label="Поиск по остаткам">
+    <button id="refreshButton" class="primary" type="button" onclick="loadProducts()">Обновить остатки</button>
+    <button id="downloadButton" class="primary" type="button" onclick="downloadStock()">Скачать таблицу (CSV)</button>
+   </div>
+   <p id="status" class="status muted" role="status" aria-live="polite">Данные загружаются при входе.</p>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Товар</th><th>Артикул</th><th class="right">Остаток</th><th class="right">Резерв</th><th class="right">В пути</th></tr></thead>
+    <tbody id="products"><tr><td colspan="5">Откройте раздел после входа.</td></tr></tbody>
+    <tfoot id="stockTotals"><tr><td colspan="5">ИТОГО: —</td></tr></tfoot>
+   </table></div>
+   <p class="note" id="updated"></p>
+   <button class="back" type="button" onclick="showDashboard()">← На главную</button>
+  </div>
+ </section>
+ <section id="placeholderSection" class="section-view hidden"><div class="card"><div class="card-icon" id="placeholderIcon">◈</div><h2 id="placeholderTitle">Раздел Q-log</h2><p class="muted" id="placeholderText">Выберите действие.</p><div id="requestPanel" class="request-panel hidden"></div><button class="back" type="button" onclick="showDashboard()">← На главную</button></div></section>
+</main>
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Основная навигация">
+ <button class="nav-item active" type="button" onclick="showDashboard()"><b>⌂</b>Главная</button>
+ <button class="nav-item" type="button" onclick="openSection('events')"><b>▥</b>События</button>
+ <button class="nav-item" type="button" onclick="openSection('tasks')"><b>☷</b>Заявки</button>
+ <button class="nav-item" type="button" onclick="logout()"><b>○</b>Выход</button>
+</nav>
+<div id="exportModal" class="export-modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+ <div class="export-panel">
+  <button class="export-close" type="button" onclick="closeExportModal()" aria-label="Закрыть">×</button>
+  <h2 id="exportTitle">Экспорт остатков Q-log</h2>
+  <p id="exportHelp">Файл CSV сформирован. Выберите способ сохранения.</p>
+  <div id="exportFrameHelp" class="hidden">
+   <p class="muted">Кабинет открыт во встроенном окне, которое блокирует скачивание. Это ограничение внешнего окна — код страницы не может снять его. Чтобы скачать CSV, откройте новую вкладку браузера и вставьте туда этот адрес:</p>
+   <p><code id="cabinetAddress">https://sw9h4cz6k4-blip.github.io/Q-log-client-cabinet/</code></p>
+   <button class="secondary" type="button" onclick="copyCabinetAddress()">Скопировать адрес Q-log</button>
+  </div>
+  <textarea id="exportText" readonly spellcheck="false" aria-label="Содержимое CSV"></textarea>
+  <div class="export-actions">
+   <button class="primary" type="button" onclick="openExportInTab()">Открыть CSV отдельно</button>
+   <button class="secondary" type="button" onclick="copyExportData()">Скопировать CSV</button>
+   <button id="shareExportButton" class="secondary hidden" type="button" onclick="shareExportFile()">Поделиться / сохранить файл</button>
+   <button class="secondary" type="button" onclick="closeExportModal()">Закрыть</button>
+  </div>
+ </div>
+</div>
+<script>
+'use strict';
+const API_URL = 'https://q-log-server.onrender.com';
+const CLIENT_PAGE_URL = 'https://sw9h4cz6k4-blip.github.io/Q-log-client-cabinet/';
+let authHeader = '';
+let items = [];
+let isLoading = false;
+let exportBlob = null;
+let exportObjectUrl = ''; 
+let exportFileName = '';
+
+const sectionInfo = {
+ fbo: ['Отгрузки FBO', 'История отгрузок с маркетплейсов.', '⇧'],
+ finance: ['Финансы', 'Здесь будут отображаться счета, складские услуги, логистика и статусы оплаты.', '₽'],
+ pickup: ['Забор товара от поставщика', 'Заполните заявку на забор товара.', '↗'],
+ returns: ['Возвраты', 'Заполните заявку на обработку возврата.', '↶'],
+ tasks: ['Задания Q-log', 'Создайте поручение для команды склада.', '✓'],
+ contacts: ['Контакты Q-log', 'Здесь будут указаны телефон и способы связи с командой Q-log.', '☎'],
+ events: ['Последние события', 'История заявок и операций вашего кабинета.', '◷']
+};
+
+function byId(id) { return document.getElementById(id); }
+
+function showDashboard() {
+ byId('dashboard').classList.remove('hidden');
+ byId('stockSection').classList.add('hidden');
+ byId('placeholderSection').classList.add('hidden');
+ setActiveNav(0);
+ window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function openSection(name) {
+ if (name === 'stock') {
+  byId('dashboard').classList.add('hidden');
+  byId('placeholderSection').classList.add('hidden');
+  byId('stockSection').classList.remove('hidden');
+  setActiveNav(-1);
+  loadProducts();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  return;
+ }
+ const info = sectionInfo[name] || sectionInfo.events;
+ byId('dashboard').classList.add('hidden');
+ byId('stockSection').classList.add('hidden');
+ byId('placeholderSection').classList.remove('hidden');
+ byId('placeholderTitle').textContent = info[0];
+ byId('placeholderText').textContent = info[1];
+  byId('placeholderIcon').textContent = info[2];
+ renderRequestSection(name);
+ setActiveNav(name === 'tasks' ? 2 : name === 'events' ? 1 : -1);
+ window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function requestFields(kind) {
+ const fields = {
+  pickup: [
+   ['quantity','Количество мест/единиц','number','required'],['unit','Единица измерения','select:Паллеты|Короба|Штуки','required'],
+   ['volume','Объём, м³','number',''],['weight','Вес, кг','number',''],['date','Желаемая дата','date','required'],
+   ['contact','Контактное лицо','text','required'],['phone','Телефон','tel','required'],['address','Адрес забора','text','required'],['comment','Комментарий','textarea','']
+  ],
+  returns: [
+   ['quantity','Количество','number','required'],['marketplace','Маркетплейс','select:Wildberries|Ozon|Яндекс Маркет','required'],
+   ['comment','Комментарий','textarea','']
+  ],
+  tasks: [['subject','Тема поручения','text',''],['message','Описание задания','textarea','required']]
+ };
+ if(kind==='pickup') fields.pickup.push(['attachments','Фото (можно несколько)','file:image/*','']);
+ if(kind==='returns') fields.returns.push(['attachments','QR-код, фото или PDF (можно несколько)','file:attachments','required']);
+ if(kind==='tasks') fields.tasks.push(['attachments','Фото или PDF (можно несколько)','file:attachments','']);
+ return fields[kind] || [];
+}
+function renderRequestSection(name) {
+ const panel=byId('requestPanel'); panel.innerHTML=''; panel.classList.add('hidden');
+ if(['pickup','returns','tasks'].includes(name)) {
+  panel.classList.remove('hidden');
+  const form=document.createElement('form'); form.className='request-form'; form.id='clientRequestForm';
+  form.innerHTML=requestFields(name).map(([key,label,type,req])=>{
+   const required=req==='required'?' required':'';
+   if(type==='textarea') return `<label class="full">${escapeHtml(label)}<textarea name="${key}"${required}></textarea></label>`;
+   if(type.startsWith('file:')) return `<label class="full">${escapeHtml(label)}<input name="${key}" type="file" accept="${type==='file:image/*'?'image/*':'image/*,.pdf,application/pdf'}" multiple${required}></label>`;
+   if(type.startsWith('select:')) return `<label>${escapeHtml(label)}<select name="${key}"${required}><option value="">Выберите</option>${type.slice(7).split('|').map(v=>`<option>${escapeHtml(v)}</option>`).join('')}</select></label>`;
+   return `<label>${escapeHtml(label)}<input name="${key}" type="${type}"${type==='number'?' min="0" step="any"':''}${required}></label>`;
+  }).join('')+`<div class="full"><button class="primary" type="submit">Отправить заявку</button><p id="requestStatus" class="status" aria-live="polite"></p></div>`;
+  form.addEventListener('submit',submitClientRequest); panel.appendChild(form);
+ }
+ if(['events','pickup','returns','tasks','fbo'].includes(name)) {
+  const hist=document.createElement('div'); hist.className='request-history'; hist.innerHTML='<h3>История заявок</h3><p class="muted">Загрузка…</p>'; panel.appendChild(hist); panel.classList.remove('hidden'); loadClientRequests(hist,name);
+ }
+}
+async function submitClientRequest(event) {
+ event.preventDefault(); const form=event.currentTarget; const btn=form.querySelector('button[type="submit"]'); const status=byId('requestStatus');
+ const payload={}; const fd=new FormData(form); const files=fd.getAll('attachments').filter(v=>v instanceof File && v.size>0); fd.forEach((v,k)=>{if(k!=='attachments' && !(v instanceof File))payload[k]=v;});
+ const attachmentFiles=files; if(attachmentFiles.some(f=>f.size>10*1024*1024)){status.className='status error';status.textContent='Каждый файл должен быть не больше 10 МБ.';return;}
+ payload.attachments=await Promise.all(attachmentFiles.map(file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,mime_type:file.type||'application/octet-stream',content_base64:String(reader.result).split(',')[1]});reader.onerror=reject;reader.readAsDataURL(file);})));
+
+ const type=byId('placeholderTitle').textContent.includes('Забор товара')?'pickup':byId('placeholderTitle').textContent.includes('Возвраты')?'returns':'task';
+ btn.disabled=true; status.className='status muted'; status.textContent='Отправляем…';
+ try {
+  const response=await fetch(API_URL+'/api/requests',{method:'POST',headers:{'Authorization':authHeader,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({category:type,title:byId('placeholderTitle').textContent,payload})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) { const detail=data.detail??data.message??('Ошибка сервера '+response.status); throw new Error(typeof detail==='string'?detail:JSON.stringify(detail)); }
+  status.className='status ok'; status.textContent='Заявка отправлена. Спасибо!'; form.reset();
+  const history=byId('requestPanel').querySelector('.request-history'); if(history) await loadClientRequests(history);
+ } catch(e){status.className='status error';status.textContent='Не удалось отправить: '+(e.message||'проверьте соединение');}
+ finally{btn.disabled=false;}
+}
+async function loadClientRequests(container,filter='') {
+ try {
+  const response=await fetch(API_URL+'/api/requests',{headers:{'Authorization':authHeader,'Accept':'application/json'},cache:'no-store'});
+  const data=await response.json().catch(()=>({})); if(!response.ok) { const detail=data.detail??data.message??('HTTP '+response.status); throw new Error(typeof detail==='string'?detail:JSON.stringify(detail)); }
+  let rows=Array.isArray(data)?data:(Array.isArray(data.items)?data.items:Array.isArray(data.requests)?data.requests:[]);
+  if(filter && ['pickup','returns','tasks'].includes(filter)) {const target=filter==='tasks'?'task':filter;rows=rows.filter(x=>(x.category||x.request_type||x.type||'').toLowerCase()===target);}
+  if(!rows.length){container.innerHTML='<h3>История заявок</h3><p class="muted">Заявок пока нет.</p>';return;}
+  container.innerHTML='<h3>История заявок</h3>'+rows.slice().reverse().slice(0,30).map(x=>{
+   const title=x.title||x.category||x.request_type||x.type||'Заявка'; const created=x.created_at||x.createdAt||x.date||''; const status=x.status||'Принята';
+   let details=x.payload||x.data||{}; if(typeof details==='string')details={Описание:details};
+   const summary=Object.entries(details).filter(([k])=>k!=='attachments').map(([k,v])=>`${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · ');
+   const attachmentLinks=Array.isArray(details.attachments)?details.attachments.map(a=>a.url?`<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.name||'Вложение')}</a>`:escapeHtml(a.name||'Вложение')).join(' · '):'';
+   return `<div class="request-row"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(created)}${summary?' — '+escapeHtml(summary):''}</small>${attachmentLinks?`<div class="request-files">Файлы: ${attachmentLinks}</div>`:''}<span class="request-badge">${escapeHtml(status)}</span></div>`;
+  }).join('');
+ }catch(e){container.innerHTML='<h3>История заявок</h3><p class="status error">Не удалось загрузить историю: '+escapeHtml(e.message||'ошибка')+'</p>';}
+}
+
+function setActiveNav(index) {
+ document.querySelectorAll('.nav-item').forEach((el, i) => {
+  el.classList.toggle('active', i === index);
+ });
+}
+
+function setStatus(message, type = 'muted') {
+ const el = byId('status');
+ if (!el) return;
+ el.textContent = message;
+ el.className = 'status ' + type;
+}
+
+async function handleLogin(event) {
+  if (event) event.preventDefault();
+  const username = byId('username').value.trim();
+  const password = byId('password').value;
+  const error = byId('error');
+  const button = byId('loginButton');
+  if (!username || !password) { error.textContent = 'Введите логин и пароль.'; return; }
+  error.textContent = ''; button.disabled = true; button.textContent = 'Проверка...';
+  authHeader = 'Basic ' + btoa(unescape(encodeURIComponent(username + ':' + password)));
+  try {
+    // Сначала проверяем обычный клиентский доступ.
+    try {
+      await loadProducts(true);
+      enterClientCabinet();
+      return;
+    } catch (clientError) {
+      // Если это не клиент, проверяем отдельную серверную роль администратора.
+      const response = await fetch(API_URL + '/api/admin/clients', {
+        headers: {'Authorization': authHeader, 'Accept':'application/json'}, cache:'no-store'
+      });
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) {
+        const detail=data.detail||clientError.message||'Неверный логин или пароль';
+        throw new Error(typeof detail==='string'?detail:JSON.stringify(detail));
+      }
+      byId('loginSection').classList.add('hidden');
+      byId('dashboard').classList.add('hidden');
+      byId('stockSection').classList.add('hidden');
+      byId('placeholderSection').classList.add('hidden');
+      byId('adminSection').classList.remove('hidden');
+      byId('bottomNav').classList.add('hidden');
+      await loadAdminClients(data);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  } catch (e) {
+    authHeader='';
+    error.textContent=e&&e.message?e.message:'Не удалось войти. Проверьте соединение и данные.';
+  } finally { button.disabled=false; button.textContent='Войти'; }
+}
+function enterClientCabinet(){
+  byId('loginSection').classList.add('hidden');
+  byId('adminSection').classList.add('hidden');
+  byId('dashboard').classList.remove('hidden');
+  byId('bottomNav').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function loadProducts(checkLogin = false) {
+ if (isLoading) return;
+ isLoading = true;
+ const button = byId('refreshButton');
+ if (button) button.disabled = true;
+ if (!checkLogin) setStatus('Обновляем остатки...');
+ try {
+  const response = await fetch(API_URL + '/api/stock', {
+   method: 'GET',
+   headers: {'Authorization': authHeader, 'Accept': 'application/json'},
+   cache: 'no-store'
+  });
+  if (response.status === 401 || response.status === 403) throw new Error('Неверный логин или пароль');
+  if (!response.ok) throw new Error('Ошибка сервера: ' + response.status);
+  let data;
+  try { data = await response.json(); }
+  catch (_) { throw new Error('Сервер вернул ответ, который не удалось прочитать.'); }
+  if (!data || !Array.isArray(data.items)) {
+   throw new Error('В ответе сервера отсутствует список остатков.');
+  }
+  items = data.items;
+  byId('warehouse').textContent = data.warehouse || 'Ваш склад';
+  byId('count').textContent = items.length;
+  showProducts();
+  setStatus('Данные успешно загружены', 'ok');
+  byId('updated').textContent = 'Последнее обновление: ' + new Date().toLocaleString('ru-RU');
+ } catch (e) {
+  if (checkLogin) throw e;
+  const message = e && e.message ? e.message : 'Неизвестная ошибка';
+  setStatus('Не удалось загрузить данные: ' + message, 'error');
+ } finally {
+  isLoading = false;
+  if (button) button.disabled = false;
+ }
+}
+
+function escapeHtml(value) {
+ return String(value ?? '').replace(/[&<>"']/g, function (character) {
+  return {
+   '&': '&amp;',
+   '<': '&lt;',
+   '>': '&gt;',
+   '"': '&quot;',
+   "'": '&#39;'
+  }[character];
+ });
+}
+
+function showProducts() {
+ const searchInput = byId('search');
+ const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+ const filtered = items.filter(function (item) {
+  return ((item.product || '') + ' ' + (item.article || '')).toLowerCase().includes(query);
+ });
+ const tbody = byId('products');
+ tbody.innerHTML = filtered.map(function (item) {
+  return '<tr>' +
+   '<td>' + escapeHtml(item.product) + '</td>' +
+   '<td>' + escapeHtml(item.article) + '</td>' +
+   '<td class="right qty">' + Number(item.stock || 0) + ' шт.</td>' +
+   '<td class="right">' + Number(item.reserve || 0) + ' шт.</td>' +
+   '<td class="right">' + Number(item.inTransit || 0) + ' шт.</td>' +
+   '</tr>';
+ }).join('');
+ if (filtered.length === 0) {
+  tbody.innerHTML = '<tr><td colspan="5">Товары не найдены</td></tr>';
+ }
+ const totalStock = items.reduce((sum, item) => sum + Number(item.stock || 0), 0);
+ const totalReserve = items.reduce((sum, item) => sum + Number(item.reserve || 0), 0);
+ const totalTransit = items.reduce((sum, item) => sum + Number(item.inTransit || 0), 0);
+ byId('stockTotals').innerHTML = '<tr>' +
+  '<td colspan="2"><b>ИТОГО</b></td>' +
+  '<td class="right">' + totalStock + '</td>' +
+  '<td class="right">' + totalReserve + '</td>' +
+  '<td class="right">' + totalTransit + '</td>' +
+  '</tr>';
+}
+
+function downloadStock() {
+ if (!Array.isArray(items) || items.length === 0) {
+  setStatus('Нет данных для выгрузки. Сначала обновите остатки.', 'error');
+  return;
+ }
+ try {
+  const headers = ['Товар', 'Артикул', 'Остаток', 'Резерв', 'В пути'];
+  const escapeCSV = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const rows = items.map(item => [
+   item.product ?? '', item.article ?? '', Number(item.stock || 0),
+   Number(item.reserve || 0), Number(item.inTransit || 0)
+  ]);
+  const csv = [headers.map(escapeCSV).join(';'), ...rows.map(row => row.map(escapeCSV).join(';'))].join('\r\n');
+  const now = new Date();
+  const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  exportFileName = 'Остатки_Q-log_' + date + '.csv';
+
+  if (exportObjectUrl) URL.revokeObjectURL(exportObjectUrl);
+  exportBlob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8'});
+  exportObjectUrl = URL.createObjectURL(exportBlob);
+  byId('exportText').value = csv;
+  byId('exportModal').classList.remove('hidden');
+
+  const isEmbedded = window.self !== window.top;
+  const frameHelp = byId('exportFrameHelp');
+  frameHelp.classList.toggle('hidden', !isEmbedded);
+
+  if (isEmbedded) {
+   // A sandboxed parent frame controls downloads; the child page cannot grant itself allow-downloads.
+   byId('exportHelp').textContent = 'CSV сформирован (' + items.length + ' строк), но встроенное окно блокирует скачивание. Откройте Q-log напрямую в браузере и повторите выгрузку.';
+   setStatus('CSV сформирован: ' + items.length + ' строк. Откройте Q-log отдельно для скачивания.', 'ok');
+   return;
+  }
+
+  // Use a real anchor click within the original button interaction, not a synthetic MouseEvent.
+  const link = document.createElement('a');
+  link.href = exportObjectUrl;
+  link.download = exportFileName;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  byId('exportHelp').textContent = 'Загрузка запущена. Если браузер спросит, выберите папку для сохранения файла ' + exportFileName + '.';
+  setStatus('Файл CSV сформирован: ' + items.length + ' строк.', 'ok');
+ } catch (e) {
+  console.error('Ошибка выгрузки:', e);
+  setStatus('Ошибка при создании файла: ' + (e && e.message ? e.message : 'неизвестная ошибка'), 'error');
+ }
+}
+
+
+async function copyCabinetAddress() {
+ const address = CLIENT_PAGE_URL;
+ try {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+  await navigator.clipboard.writeText(address);
+  byId('exportHelp').textContent = 'Адрес скопирован. Откройте новую вкладку Chrome, вставьте адрес в адресную строку, войдите и повторите скачивание.';
+ } catch (e) {
+  const addressElement = byId('cabinetAddress');
+  const range = document.createRange();
+  range.selectNodeContents(addressElement);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  byId('exportHelp').textContent = 'Не удалось скопировать автоматически. Адрес выделен: нажмите Ctrl+C, откройте новую вкладку Chrome и вставьте его в адресную строку.';
+ }
+}
+
+function openExportInTab() {
+ if (!exportObjectUrl) return;
+ const opened = window.open(exportObjectUrl, '_blank');
+ if (opened) {
+  byId('exportHelp').textContent = 'CSV открыт в отдельной вкладке. В ней можно воспользоваться меню браузера, чтобы сохранить содержимое. Имя файла при сохранении укажите: ' + exportFileName;
+ } else {
+  byId('exportHelp').textContent = 'Браузер запретил открытие отдельной вкладки. Используйте «Скопировать CSV», вставьте данные в Блокнот и сохраните файл с расширением .csv. Для обычного скачивания откройте Q-log напрямую в браузере.';
+ }
+}
+
+async function copyExportData() {
+ const area = byId('exportText');
+ try {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+   await navigator.clipboard.writeText(area.value);
+  } else {
+   area.focus();
+   area.select();
+   const copied = document.execCommand('copy');
+   if (!copied) throw new Error('Копирование не поддерживается браузером');
+  }
+  byId('exportHelp').textContent = 'Данные скопированы. Вставьте их в Блокнот или другой текстовый редактор и сохраните файл с именем ' + exportFileName + ' в кодировке UTF-8.';
+ } catch (e) {
+  area.focus();
+  area.select();
+  byId('exportHelp').textContent = 'Автоматическое копирование запрещено браузером. Текст CSV выделен: нажмите Ctrl+C, вставьте его в Блокнот и сохраните как ' + exportFileName + ' в кодировке UTF-8.';
+ }
+}
+
+async function shareExportFile() {
+ if (!exportBlob || !exportFileName || !navigator.share || typeof File === 'undefined') return;
+ try {
+  const file = new File([exportBlob], exportFileName, {type: 'text/csv;charset=utf-8'});
+  await navigator.share({files: [file], title: 'Остатки Q-log'});
+ } catch (e) {
+  if (!e || e.name !== 'AbortError') {
+   byId('exportHelp').textContent = 'Не удалось открыть системное меню отправки. Используйте открытие CSV отдельно или копирование данных.';
+  }
+ }
+}
+
+function closeExportModal() {
+ byId('exportModal').classList.add('hidden');
+}
+
+
+let adminClients=[];
+function adminMessage(msg,type='muted'){const el=byId('adminStatus');if(el){el.textContent=msg;el.className='admin-status '+type;}}
+async function adminFetch(path,options={}){
+ const response=await fetch(API_URL+path,{...options,headers:{'Authorization':authHeader,'Accept':'application/json',...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){const d=data.detail||data.message||('HTTP '+response.status);throw new Error(typeof d==='string'?d:JSON.stringify(d));}
+ return data;
+}
+async function loadAdminClients(initialData=null){
+ try{const data=initialData||await adminFetch('/api/admin/clients');adminClients=Array.isArray(data.items)?data.items:[];renderAdminClients();}
+ catch(e){adminMessage('Не удалось загрузить клиентов: '+e.message,'error');}
+}
+function renderAdminClients(){
+ const host=byId('adminClientsList');
+ if(!adminClients.length){host.innerHTML='<p class="muted">Клиентов пока нет. Создайте первого клиента.</p>';return;}
+ host.innerHTML=adminClients.map(c=>`<div class="admin-client"><div><strong>${escapeHtml(c.client_name)}</strong><small>Логин: ${escapeHtml(c.username)} · Склады: ${escapeHtml((c.warehouse_ids||[]).join(', '))} · ${c.active?'Активен':'Отключён'}</small></div><div class="admin-actions"><button class="secondary" type="button" onclick="editAdminClient('${escapeHtml(c.id)}')">Изменить</button>${c.active?`<button class="secondary" type="button" onclick="disableAdminClient('${escapeHtml(c.id)}')">Отключить</button>`:''}</div></div>`).join('');
+}
+function resetAdminForm(){
+ const f=byId('adminClientForm');f.reset();byId('adminClientId').value='';byId('adminClientToken').required=true;byId('adminClientPassword').required=true;
+ byId('adminClientForm').classList.remove('hidden');byId('adminSaveButton').textContent='Создать клиента';adminMessage('Заполните данные нового клиента.');byId('adminClientForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editAdminClient(id){
+ const c=adminClients.find(x=>String(x.id)===String(id));if(!c)return;
+ byId('adminClientForm').classList.remove('hidden');byId('adminClientId').value=c.id;
+ byId('adminClientName').value=c.client_name||'';byId('adminClientUsername').value=c.username||'';
+ byId('adminClientPassword').value='';byId('adminClientPassword').required=false;
+ byId('adminClientToken').value='';byId('adminClientToken').required=false;
+ byId('adminClientWarehouses').value=(c.warehouse_ids||[]).join('\n');
+ byId('adminSaveButton').textContent='Сохранить изменения';adminMessage('При редактировании пароль и токен меняются только если вы введёте новые значения.');
+ byId('adminClientForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveAdminClient(event){
+ event.preventDefault();const id=byId('adminClientId').value;
+ const body={client_name:byId('adminClientName').value.trim(),username:byId('adminClientUsername').value.trim(),
+ warehouse_ids:byId('adminClientWarehouses').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean)};
+ const password=byId('adminClientPassword').value,token=byId('adminClientToken').value;
+ if(password)body.password=password;if(token)body.moysklad_token=token;
+ if(!id&&(!password||!token)){adminMessage('Для нового клиента обязательны пароль и API-токен.','error');return;}
+ const btn=byId('adminSaveButton');btn.disabled=true;
+ try{await adminFetch(id?('/api/admin/clients/'+encodeURIComponent(id)):'/api/admin/clients',{method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ adminMessage(id?'Клиент обновлён.':'Клиент создан.','ok');byId('adminClientForm').classList.add('hidden');await loadAdminClients();}
+ catch(e){adminMessage('Ошибка сохранения: '+e.message,'error');}
+ finally{btn.disabled=false;}
+}
+async function disableAdminClient(id){
+ if(!confirm('Отключить доступ этому клиенту?'))return;
+ try{await adminFetch('/api/admin/clients/'+encodeURIComponent(id),{method:'DELETE'});adminMessage('Доступ клиента отключён.','ok');await loadAdminClients();}
+ catch(e){adminMessage('Не удалось отключить: '+e.message,'error');}
+}
+
+function logout() {
+ authHeader = '';
+ items = [];
+ byId('dashboard').classList.add('hidden');
+ byId('adminSection').classList.add('hidden');
+ byId('stockSection').classList.add('hidden');
+ byId('placeholderSection').classList.add('hidden');
+ byId('bottomNav').classList.add('hidden');
+ byId('loginSection').classList.remove('hidden');
+ byId('password').value = '';
+ byId('search').value = '';
+ byId('error').textContent = '';
+ byId('count').textContent = '—';
+ byId('warehouse').textContent = 'Ваш склад';
+ byId('products').innerHTML = '<tr><td colspan="5">Откройте раздел после входа.</td></tr>';
+ byId('stockTotals').innerHTML = '<tr><td colspan="5">ИТОГО: —</td></tr>';
+ byId('updated').textContent = '';
+ setActiveNav(0);
+ window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
