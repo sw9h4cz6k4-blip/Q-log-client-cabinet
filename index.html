@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -13,7 +14,16 @@
  --shadow:0 10px 30px rgba(20,49,86,.075);
 }
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 10% 0%,rgba(57,119,210,.08),transparent 34%),#f3f6fb;color:var(--text);font-family:Inter,Arial,Helvetica,sans-serif;letter-spacing:-.01em}
+body{
+ margin:0;
+ min-height:100vh;
+ background:
+  linear-gradient(rgba(243,246,251,.72),rgba(243,246,251,.72)),
+  url('./images/warehouse-bg.png') center center / cover fixed no-repeat;
+ color:var(--text);
+ font-family:Inter,Arial,Helvetica,sans-serif;
+ letter-spacing:-.01em
+}
 button,input{font:inherit}button{cursor:pointer}
 .topbar{min-height:78px;padding:15px max(22px,calc((100% - 1160px)/2));background:linear-gradient(112deg,#0b1f3a,#123c6c 58%,#1d5aa0);color:white;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 5px 22px rgba(8,31,59,.14)}
 .brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;letter-spacing:-.035em}
@@ -123,6 +133,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #79aa
 .admin-status{min-height:18px;font-size:13px;margin:10px 0}
 @media(max-width:520px){.admin-form{grid-template-columns:1fr}.admin-form .full{grid-column:auto}.admin-panel .card{padding:15px}}
 
+/* На телефонах фон прокручивается вместе со страницей */
+@media(max-width:760px){
+ body{
+  background-attachment:scroll;
+  background-position:center top;
+ }
+}
 </style>
 </head>
 <body>
