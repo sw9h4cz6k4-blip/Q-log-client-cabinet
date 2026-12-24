@@ -151,6 +151,8 @@ main{color:var(--text)}
 .metric-card:after{background:linear-gradient(145deg,rgba(229,138,50,.16),rgba(201,109,32,.08))}
 .metric-card:hover,.action-card:hover{transform:translateY(-3px);border-color:rgba(229,138,50,.55);box-shadow:0 15px 32px rgba(0,0,0,.3)}
 .card-icon,.action-icon,.event-icon{background:linear-gradient(145deg,rgba(229,138,50,.2),rgba(201,109,32,.1));color:#f09a42;box-shadow:inset 0 0 0 1px rgba(229,138,50,.22)}
+.card-icon svg,.action-icon svg,.event-icon svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.event-icon svg{width:21px;height:21px}
 .arrow{color:#f09a42}.card-title,.metric{color:#f1f1ef}.card-sub,.muted,.note{color:var(--muted)}
 .action-card span:not(.arrow){color:var(--muted)}
 .help{color:#f1f1ef;background:linear-gradient(110deg,rgba(29,32,36,.96),rgba(48,52,56,.96));border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -442,20 +444,20 @@ tfoot td{
  <section id="dashboard" class="hidden">
   <div class="welcome"><h1>Добрый день!</h1><p>Ваш складской кабинет Q-log</p><span class="welcome-tag">Ваш склад. Под вашим контролем.</span></div>
   <div class="grid">
-   <button class="card metric-card" type="button" onclick="openSection('stock')"><div class="card-top"><div class="card-icon">▦</div><span class="arrow">›</span></div><div><div class="card-title">Мои остатки</div><div class="metric" id="count">—</div><div class="card-sub">Позиций товара</div></div></button>
-   <button class="card metric-card" type="button" onclick="openSection('fbo')"><div class="card-top"><div class="card-icon">⇧</div><span class="arrow">›</span></div><div><div class="card-title">Отгрузки FBO</div><div class="metric">—</div><div class="card-sub">История отгрузок</div></div></button>
-   <button class="card metric-card" type="button" onclick="openSection('finance')"><div class="card-top"><div class="card-icon">₽</div><span class="arrow">›</span></div><div><div class="card-title">Финансы</div><div class="metric" style="font-size:19px">Счета и платежи</div><div class="card-sub">История финансовых операций</div></div></button>
+   <button class="card metric-card" type="button" onclick="openSection('stock')"><div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.8 7.7 12 12l8.2-4.3M12 12v8.5M8 5.1l8.4 4.5"/></svg></div><span class="arrow">›</span></div><div><div class="card-title">Мои остатки</div><div class="metric" id="count">—</div><div class="card-sub">Позиций товара</div></div></button>
+   <button class="card metric-card" type="button" onclick="openSection('fbo')"><div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h11v10H3zM14 11h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6 10h5M8.5 8v4"/></svg></div><span class="arrow">›</span></div><div><div class="card-title">Отгрузки FBO</div><div class="metric">—</div><div class="card-sub">История отгрузок</div></div></button>
+   <button class="card metric-card" type="button" onclick="openSection('finance')"><div class="card-top"><div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h3"/><path d="M15.5 15.5h.01"/></svg></div><span class="arrow">›</span></div><div><div class="card-title">Финансы</div><div class="metric" style="font-size:19px">Счета и платежи</div><div class="card-sub">История финансовых операций</div></div></button>
   </div>
   <div class="action-grid">
-   <button class="card action-card" type="button" onclick="openSection('pickup')"><div class="action-icon">↗</div><div><strong>Забор товара</strong><span>Новая заявка</span></div><span class="arrow">›</span></button>
-   <button class="card action-card" type="button" onclick="openSection('returns')"><div class="action-icon">↶</div><div><strong>Возвраты</strong><span>Оформить заявку</span></div><span class="arrow">›</span></button>
-   <button class="card action-card" type="button" onclick="openSection('tasks')"><div class="action-icon">✓</div><div><strong>Задания Q-log</strong><span>Новое поручение</span></div><span class="arrow">›</span></button>
+   <button class="card action-card" type="button" onclick="openSection('pickup')"><div class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5M12 3v5"/><path d="M9.5 6.5 12 8l2.5-1.5"/></svg></div><div><strong>Забор товара</strong><span>Новая заявка</span></div><span class="arrow">›</span></button>
+   <button class="card action-card" type="button" onclick="openSection('returns')"><div class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7H4V3"/><path d="M4.5 7a8 8 0 1 1-1 7"/><path d="M8 12h8M13 9l3 3-3 3"/></svg></div><div><strong>Возвраты</strong><span>Оформить заявку</span></div><span class="arrow">›</span></button>
+   <button class="card action-card" type="button" onclick="openSection('tasks')"><div class="action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 11l2 2 5-5M8.5 17h7"/></svg></div><div><strong>Задания Q-log</strong><span>Новое поручение</span></div><span class="arrow">›</span></button>
   </div>
   <div class="help"><div><strong>Нужна помощь?</strong><p>Свяжитесь с командой Q-log</p></div><button type="button" onclick="openSection('contacts')">Контакты&nbsp; ›</button></div>
   <div class="card events">
    <div class="events-head"><h2>Последние события</h2><a href="#" onclick="openSection('events');return false">Все события&nbsp; ›</a></div>
-   <div class="event"><div class="event-icon">↗</div><div class="event-main"><strong>Отгрузки FBO</strong><span>Здесь будут отображаться ваши последние отгрузки</span></div></div>
-   <div class="event"><div class="event-icon">₽</div><div class="event-main"><strong>Счета и платежи</strong><span>Здесь будут отображаться финансовые события</span></div></div>
+   <div class="event"><div class="event-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h11v10H3zM14 11h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6 10h5M8.5 8v4"/></svg></div><div class="event-main"><strong>Отгрузки FBO</strong><span>Здесь будут отображаться ваши последние отгрузки</span></div></div>
+   <div class="event"><div class="event-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h3"/><path d="M15.5 15.5h.01"/></svg></div><div class="event-main"><strong>Счета и платежи</strong><span>Здесь будут отображаться финансовые события</span></div></div>
   </div>
  </section>
  <section id="stockSection" class="section-view hidden">
@@ -477,7 +479,7 @@ tfoot td{
    <button class="back" type="button" onclick="showDashboard()">← На главную</button>
   </div>
  </section>
- <section id="placeholderSection" class="section-view hidden"><div class="card"><div class="card-icon" id="placeholderIcon">◈</div><h2 id="placeholderTitle">Раздел Q-log</h2><p class="muted" id="placeholderText">Выберите действие.</p><div id="requestPanel" class="request-panel hidden"></div><button class="back" type="button" onclick="showDashboard()">← На главную</button></div></section>
+ <section id="placeholderSection" class="section-view hidden"><div class="card"><div class="card-icon" id="placeholderIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M5 4.5 3.5 6M19 4.5 20.5 6"/></svg></div><h2 id="placeholderTitle">Раздел Q-log</h2><p class="muted" id="placeholderText">Выберите действие.</p><div id="requestPanel" class="request-panel hidden"></div><button class="back" type="button" onclick="showDashboard()">← На главную</button></div></section>
 </main>
 <nav id="bottomNav" class="bottom-nav hidden" aria-label="Основная навигация">
  <button class="nav-item active" type="button" onclick="showDashboard()"><b>⌂</b>Главная</button>
@@ -516,13 +518,13 @@ let exportObjectUrl = '';
 let exportFileName = '';
 
 const sectionInfo = {
- fbo: ['Отгрузки FBO', 'История отгрузок с маркетплейсов.', '⇧'],
- finance: ['Финансы', 'Здесь будут отображаться счета, складские услуги, логистика и статусы оплаты.', '₽'],
- pickup: ['Забор товара от поставщика', 'Заполните заявку на забор товара.', '↗'],
- returns: ['Возвраты', 'Заполните заявку на обработку возврата.', '↶'],
- tasks: ['Задания Q-log', 'Создайте поручение для команды склада.', '✓'],
- contacts: ['Контакты Q-log', 'Здесь будут указаны телефон и способы связи с командой Q-log.', '☎'],
- events: ['Последние события', 'История заявок и операций вашего кабинета.', '◷']
+ fbo: ['Отгрузки FBO', 'История отгрузок с маркетплейсов.', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h11v10H3zM14 11h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6 10h5M8.5 8v4"/></svg>`],
+ finance: ['Финансы', 'Здесь будут отображаться счета, складские услуги, логистика и статусы оплаты.', `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h3"/><path d="M15.5 15.5h.01"/></svg>`],
+ pickup: ['Забор товара от поставщика', 'Заполните заявку на забор товара.', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4.3 7.7 12 12l7.7-4.3M12 12v8.5M12 3v5"/><path d="M9.5 6.5 12 8l2.5-1.5"/></svg>`],
+ returns: ['Возвраты', 'Заполните заявку на обработку возврата.', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7H4V3"/><path d="M4.5 7a8 8 0 1 1-1 7"/><path d="M8 12h8M13 9l3 3-3 3"/></svg>`],
+ tasks: ['Задания Q-log', 'Создайте поручение для команды склада.', `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 11l2 2 5-5M8.5 17h7"/></svg>`],
+ contacts: ['Контакты Q-log', 'Здесь будут указаны телефон и способы связи с командой Q-log.', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><path d="M4 12h3v7H6a2 2 0 0 1-2-2zM20 12h-3v7h1a2 2 0 0 0 2-2zM17 19c-1 1.3-2.7 2-5 2"/></svg>`],
+ events: ['Последние события', 'История заявок и операций вашего кабинета.', `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M5 4.5 3.5 6M19 4.5 20.5 6"/></svg>`],
 };
 
 function byId(id) { return document.getElementById(id); }
@@ -551,7 +553,7 @@ function openSection(name) {
  byId('placeholderSection').classList.remove('hidden');
  byId('placeholderTitle').textContent = info[0];
  byId('placeholderText').textContent = info[1];
-  byId('placeholderIcon').textContent = info[2];
+  byId('placeholderIcon').innerHTML = info[2];
  renderRequestSection(name);
  setActiveNav(name === 'tasks' ? 2 : name === 'events' ? 1 : -1);
  window.scrollTo({top: 0, behavior: 'smooth'});
